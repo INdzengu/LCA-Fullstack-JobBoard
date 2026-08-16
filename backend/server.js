@@ -4,32 +4,25 @@ require("dotenv").config();
 // Import required packages
 const express = require("express"); // Web framework for creating routes
 const cors = require("cors"); // Middleware for cross-origin requests
-const jobRoutes = require("./routes/jobRoutes"); // Import our job routes
+const jobRoutes = require("./routes/jobRoutes"); // Import job routes
 
-// Create an Express application instance
+// Create Express application instance
 const app = express();
 
 // ===== MIDDLEWARE =====
-// Middleware runs before routes and processes requests
-
-// Enable CORS - allows the Vue frontend (different port) to make requests
-// MUST be before routes
+// Enable CORS to allow Vue frontend to send requests from a different port
 app.use(cors());
 
-// Parse incoming JSON request bodies into JavaScript objects
-// Allows us to access req.body in controllers
+// Parse incoming JSON request bodies
 app.use(express.json());
 
 // ===== ROUTES =====
-// Mount job routes - all routes from jobRoutes.js will be available
-app.use("/", jobRoutes);
+// Mount job routes at /jobs endpoint so GET / maps to http://localhost:5000/jobs
+app.use("/jobs", jobRoutes);
 
 // ===== START SERVER =====
-// Get PORT from .env or default to 5000
 const PORT = process.env.PORT || 5000;
 
-// Listen for incoming requests on the specified port
 app.listen(PORT, () => {
-  // This message appears in the terminal when server starts
   console.log(`Server running on http://localhost:${PORT}`);
 });

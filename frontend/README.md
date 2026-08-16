@@ -54,3 +54,19 @@ INSERT INTO jobs (title, company, location, description) VALUES
 ('Full-Stack Developer', 'Creative Digital Agency', 'Pretoria, SA', 'Join our creative team as a full-stack developer. Experience with Vue.js, Express, and MySQL required. Portfolio submission mandatory.'),
 ('Frontend Developer', 'Mobile First Studios', 'Durban, SA', 'Frontend specialist needed to build responsive and accessible user interfaces. Strong Vue.js and Vite experience required.'),
 ('Database Administrator', 'Enterprise Systems Ltd', 'Johannesburg, SA', 'Manage and optimize MySQL databases for high-performance applications. 3+ years of DBA experience required.');
+
+## Screenshots: 
+### 1. Available Jobs List
+![Job Listings View](./frontend/src/assets/job-list-view.png)
+*Displays active job listings fetched dynamically from the MySQL database through the Express backend.*
+
+### 2. Add New Job Listing
+![Post New Job Form](./frontend/src/assets/Add-Job.png)(./frontend/src/assets/Add-Jobii.png)
+*Form component sending an HTTP POST request to insert a new job record into the database.*
+
+
+### 4. Database Records Verification
+![MySQL Database View](./frontend/src/assets/database.png)
+*View of the `jobboard_za` database table showing persistent records in phpMyAdmin or MySQL Workbench.*
+
+## Author: Iviwe Ndzengu, Life Choices Academy YouthCode Off-Site, Cohort 2.

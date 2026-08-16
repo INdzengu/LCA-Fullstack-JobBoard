@@ -1,18 +1,21 @@
-// Import Express and create a router instance
+// backend/routes/jobRoutes.js
 const express = require("express");
 const router = express.Router();
-// Import controller functions
 const jobController = require("../controllers/jobController");
 
-// Define routes and map them to controller functions
-router.get("/jobs", jobController.getAllJobs);
+// GET /jobs - Fetch all jobs
+router.get("/", jobController.getAllJobs);
 
-router.get("/jobs/:id", jobController.getJobById);
+// GET /jobs/:id - Fetch job by ID
+router.get("/:id", jobController.getJobById);
 
-router.post("/jobs", jobController.createJob);
+// POST /jobs - Create new job
+router.post("/", jobController.createJob);
 
-router.put("/jobs/:id", jobController.updateJob);
+// PUT /jobs/:id - Update job
+router.put("/:id", jobController.updateJob);
 
-router.delete("/jobs/:id", jobController.deleteJob);
+// DELETE /jobs/:id - Delete job
+router.delete("/:id", jobController.deleteJob);
 
 module.exports = router;

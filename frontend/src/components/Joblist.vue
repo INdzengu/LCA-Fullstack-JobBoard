@@ -1,68 +1,75 @@
 <template>
-  <!-- Section containing the job listings -->
   <section class="job-list">
     <h2>Available Jobs</h2>
 
-    <!-- Show this message if there are no jobs -->
     <div v-if="jobs.length === 0" class="no-jobs">
       <p>No jobs available at the moment.</p>
     </div>
 
-    <!-- v-else shows this when jobs exist -->
-    <!-- v-for loops through each job and creates a card for it -->
     <div v-else class="jobs-grid">
-      <!-- :key is important for Vue to track which item is which -->
       <div v-for="job in jobs" :key="job.id" class="job-card">
         <h3>{{ job.title }}</h3>
-        <!-- {{ }} displays the data from the job object -->
+        
         <p class="company">
           <strong>{{ job.company }}</strong>
         </p>
+
         <p class="location">📍 {{ job.location }}</p>
+
         <p class="description">{{ job.description }}</p>
-        <!-- Call formatDate function to display date nicely -->
+
         <p class="date">Posted: {{ formatDate(job.created_at) }}</p>
 
-        <!-- Action buttons -->
         <div class="actions">
-          <!-- @click="openEditForm(job)" calls the function when clicked -->
-          <button @click="openEditForm(job)" class="btn-edit">Edit</button>
-          <!-- Pass the job.id to confirmDelete function -->
-          <button @click="confirmDelete(job.id)" class="btn-delete">
+          <!-- Direct method binding with explicit button type -->
+          <button 
+            type="button" 
+            @click.stop="openEditForm(job)" 
+            class="btn-edit"
+          >
+            Edit
+          </button>
+          
+          <button 
+            type="button" 
+            @click.stop="confirmDelete(job.id)" 
+            class="btn-delete"
+          >
             Delete
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Edit modal - only shows if editingJob is not null -->
-    <!-- v-if="editingJob" conditionally renders this section -->
+    <!-- Modal Popup: Rendered only when editingJob is not null -->
     <div v-if="editingJob" class="edit-modal">
       <div class="modal-content">
-        <h3>Edit Job</h3>
-        <!-- Form to edit job details -->
-        <!-- @submit.prevent="submitEdit" handles form submission -->
-        <!-- .prevent stops the page from reloading (default form behavior) -->
+        <h3>Edit Job Listing</h3>
+        
         <form @submit.prevent="submitEdit">
-          <!-- v-model creates two-way binding between input and data -->
-          <input v-model="editingJob.title" placeholder="Job Title" required />
-          <input v-model="editingJob.company" placeholder="Company" required />
-          <input
-            v-model="editingJob.location"
-            placeholder="Location"
-            required
-          />
-          <textarea
-            v-model="editingJob.description"
-            placeholder="Description"
-            required
-          ></textarea>
+          <div class="form-group">
+            <label>Job Title</label>
+            <input v-model="editingJob.title" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label>Company</label>
+            <input v-model="editingJob.company" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label>Location</label>
+            <input v-model="editingJob.location" type="text" required />
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea v-model="editingJob.description" rows="4" required></textarea>
+          </div>
 
           <div class="modal-actions">
-            <!-- type="submit" triggers the form submit -->
-            <button type="submit" class="btn-save">Save</button>
-            <!-- type="button" doesn't submit, just calls the click handler -->
-            <button type="button" @click="editingJob = null" class="btn-cancel">
+            <button type="submit" class="btn-save">Save Changes</button>
+            <button type="button" @click="closeModal" class="btn-cancel">
               Cancel
             </button>
           </div>
@@ -73,258 +80,172 @@
 </template>
 
 <script>
-// Import ref from Vue to manage component state
-import { ref } from "vue";
-
 export default {
   name: "JobList",
-  // props are data passed from parent component (App.vue)
   props: {
     jobs: {
       type: Array,
-      required: true, // This prop must be provided
+      required: true,
     },
   },
-  // emits defines which events this component can send to parent
   emits: ["delete-job", "edit-job"],
-
-  setup(props, { emit }) {
-    // Create a ref to track which job is being edited (null if none)
-    const editingJob = ref(null);
-
-    // Format date string to readable format
-    const formatDate = (dateString) => {
-      if (!dateString) return "N/A";
-      // toLocaleDateString() converts to user's locale format
-      return new Date(dateString).toLocaleDateString();
-    };
-
-    // Called when Edit button is clicked
-    const openEditForm = (job) => {
-      // Create a copy of the job object (... is spread operator)
-      // This prevents accidentally modifying the original before saving
-      editingJob.value = { ...job };
-    };
-
-    // Called when Save button in modal is clicked
-    const submitEdit = () => {
-      if (editingJob.value) {
-        // emit() sends an event to the parent component (App.vue)
-        // Passes the job id and updated data
-        emit("edit-job", editingJob.value.id, {
-          title: editingJob.value.title,
-          company: editingJob.value.company,
-          location: editingJob.value.location,
-          description: editingJob.value.description,
-        });
-        // Close the modal by setting editingJob back to null
-        editingJob.value = null;
-      }
-    };
-
-    // Called when Delete button is clicked
-    const confirmDelete = (id) => {
-      // Show browser confirmation dialog
-      if (confirm("Are you sure you want to delete this job?")) {
-        // If user confirms, emit delete-job event to parent
-        emit("delete-job", id);
-      }
-    };
-
-    // Return all functions so template can access them
+  data() {
     return {
-      editingJob,
-      formatDate,
-      openEditForm,
-      submitEdit,
-      confirmDelete,
+      // Holds job object selected for editing
+      editingJob: null,
     };
+  },
+  methods: {
+    formatDate(dateString) {
+      if (!dateString) return "N/A";
+      return new Date(dateString).toLocaleDateString();
+    },
+
+    openEditForm(job) {
+      // Alert popup confirms click handler execution
+      alert("Edit button clicked for job ID: " + job.id);
+      console.log("Opening edit form for:", job);
+      // Copy job object to avoid direct prop mutation
+      this.editingJob = { ...job };
+    },
+
+    closeModal() {
+      this.editingJob = null;
+    },
+
+    submitEdit() {
+      if (this.editingJob) {
+        // Emit updated record to parent App.vue component
+        this.$emit("edit-job", this.editingJob.id, {
+          title: this.editingJob.title,
+          company: this.editingJob.company,
+          location: this.editingJob.location,
+          description: this.editingJob.description,
+        });
+        this.editingJob = null; // Hide modal
+      }
+    },
+
+    confirmDelete(id) {
+      if (confirm("Are you sure you want to delete this job?")) {
+        this.$emit("delete-job", id);
+      }
+    },
   },
 };
 </script>
 
 <style scoped>
-/* All styles here only apply to this component */
-
 .job-list {
   padding: 20px;
 }
 
-.job-list h2 {
-  color: #007bff;
-  margin-bottom: 20px;
-}
-
-/* Style for empty state */
-.no-jobs {
-  text-align: center;
-  padding: 40px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  color: #999;
-}
-
 .jobs-grid {
   display: grid;
-  grid-template-columns: 1fr; /* One column layout */
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 
-/* Individual job card styling */
 .job-card {
   background: white;
   border: 1px solid #ddd;
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.3s; /* Smooth shadow change on hover */
-}
-
-.job-card:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.job-card h3 {
-  margin: 0 0 10px 0;
-  color: #333;
-}
-
-.company {
-  color: #007bff;
-  margin: 5px 0;
-}
-
-.location {
-  color: #666;
-  margin: 5px 0;
-}
-
-.description {
-  color: #555;
-  margin: 15px 0;
-  line-height: 1.6;
-}
-
-.date {
-  color: #999;
-  font-size: 0.9em;
-  margin: 10px 0;
+  position: relative;
+  z-index: 1;
 }
 
 .actions {
   display: flex;
   gap: 10px;
   margin-top: 15px;
+  position: relative;
+  z-index: 100;
 }
 
-/* Button styling */
 .btn-edit,
 .btn-delete {
-  padding: 8px 16px;
+  padding: 10px 20px;
   border: none;
   border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.9em;
-  transition: background-color 0.3s;
+  cursor: pointer !important;
+  font-size: 0.95em;
+  font-weight: bold;
+  pointer-events: auto !important;
 }
 
 .btn-edit {
-  background-color: #28a745; /* Green */
+  background-color: #28a745;
   color: white;
 }
 
 .btn-edit:hover {
-  background-color: #218838; /* Darker green */
+  background-color: #218838;
 }
 
 .btn-delete {
-  background-color: #dc3545; /* Red */
+  background-color: #dc3545;
   color: white;
 }
 
-.btn-delete:hover {
-  background-color: #c82333; /* Darker red */
-}
-
-/* Modal overlay - semi-transparent dark background */
+/* Modal Overlay styling */
 .edit-modal {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000; /* Appears above other content */
+  z-index: 9999;
 }
 
 .modal-content {
   background: white;
   padding: 30px;
   border-radius: 8px;
+  width: 100%;
   max-width: 500px;
-  width: 90%;
 }
 
-.modal-content h3 {
-  margin-top: 0;
-  color: #007bff;
-}
-
-.modal-content form {
+.form-group {
+  margin-bottom: 15px;
   display: flex;
-  flex-direction: column; /* Stack inputs vertically */
-  gap: 15px;
+  flex-direction: column;
 }
 
-/* Input and textarea styling */
-.modal-content input,
-.modal-content textarea {
+.form-group input,
+.form-group textarea {
   padding: 10px;
-  border: 1px solid #ddd;
+  border: 1px solid #ccc;
   border-radius: 4px;
-  font-family: Arial, sans-serif;
-  font-size: 1em;
-}
-
-.modal-content textarea {
-  min-height: 100px;
-  resize: vertical; /* Allow vertical resize only */
 }
 
 .modal-actions {
   display: flex;
   gap: 10px;
-}
-
-.btn-save,
-.btn-cancel {
-  flex: 1; /* Equal width buttons */
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 1em;
-  transition: background-color 0.3s;
+  margin-top: 20px;
 }
 
 .btn-save {
-  background-color: #007bff; /* Blue */
+  background-color: #007bff;
   color: white;
-}
-
-.btn-save:hover {
-  background-color: #0056b3; /* Darker blue */
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 1;
 }
 
 .btn-cancel {
-  background-color: #999; /* Gray */
+  background-color: #6c757d;
   color: white;
-}
-
-.btn-cancel:hover {
-  background-color: #777; /* Darker gray */
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex: 1;
 }
 </style>

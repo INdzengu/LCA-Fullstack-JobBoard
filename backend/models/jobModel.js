@@ -1,77 +1,68 @@
-// Import the database connection pool
+// backend/models/jobModel.js
 const pool = require("../config/db");
 
-// Get all jobs from the database
+// Get all jobs from the jobs table ordered by creation date
 async function getAll() {
-  // Get a connection from the pool
   const connection = await pool.getConnection();
   try {
-    const [rows] = await connection.query("SELECT * FROM jobs");
+    const [rows] = await connection.query("SELECT * FROM jobs ORDER BY created_at DESC");
     return rows;
   } finally {
-    // Always release the connection back to the pool
+    // Always release connection back to pool
     connection.release();
   }
 }
 
-// Get a single job by ID
+// Get single job by ID
 async function getById(id) {
   const connection = await pool.getConnection();
   try {
-    const [rows] = await connection.query("SELECT * FROM jobs WHERE id = ?", [
-      id,
-    ]);
+    const [rows] = await connection.query("SELECT * FROM jobs WHERE id = ?", [id]);
     return rows[0];
   } finally {
     connection.release();
   }
 }
 
-// Create a new job in the database
+// Insert new job record
 async function create(title, company, location, description) {
   const connection = await pool.getConnection();
   try {
     const [result] = await connection.query(
       "INSERT INTO jobs (title, company, location, description) VALUES (?, ?, ?, ?)",
-      [title, company, location, description],
+      [title, company, location, description]
     );
-
-    return { id: result.insertId, title, company, location, description };
+    return { id: result.insertId, title, company, location, description, created_at: new Date() };
   } finally {
     connection.release();
   }
 }
 
-// Update an existing job by ID
+// Update existing job record
 async function update(id, title, company, location, description) {
   const connection = await pool.getConnection();
   try {
-    // UPDATE query sets new values where id matches
     await connection.query(
       "UPDATE jobs SET title = ?, company = ?, location = ?, description = ? WHERE id = ?",
-      [title, company, location, description, id],
+      [title, company, location, description, id]
     );
-    // Return the updated job object
-    return { id, title, company, location, description };
+    return { id: Number(id), title, company, location, description };
   } finally {
     connection.release();
   }
 }
 
-// Delete a job by ID
+// Remove job record
 async function remove(id) {
   const connection = await pool.getConnection();
   try {
-    // DELETE query removes the row where id matches
     await connection.query("DELETE FROM jobs WHERE id = ?", [id]);
-    // Return success confirmation
     return { success: true };
   } finally {
     connection.release();
   }
 }
 
-// Export all functions so controllers can use them
 module.exports = {
   getAll,
   getById,
